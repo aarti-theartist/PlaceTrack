@@ -2,6 +2,7 @@
 const express = require("express");
 const app = express();
 app.use(express.json());
+let nextId = 5;
 
 // Our temporary application data
 const applications = [
@@ -28,7 +29,7 @@ app.post("/applications", (req, res) => {
   }
 
   const newApplication = {
-    id: applications.length + 1,
+    id: nextId++,
     company,
     status: status || "Applied"
   };
