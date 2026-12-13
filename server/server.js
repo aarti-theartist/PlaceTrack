@@ -36,6 +36,49 @@ app.post("/applications", (req, res) => {
   applications.push(newApplication);
   res.status(201).json(newApplication);
 });
+app.delete("/applications/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = applications.findIndex((a) => a.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: "Application not found" });
+  }
+
+  applications.splice(index, 1);
+  res.json({ message: "Deleted" });
+});
+
+app.put("/applications/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  const index = applications.findIndex((a) => a.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({
+      error: "Application not found"
+    });
+  }
+
+  const { company, status } = req.body;
+
+  if (company !== undefined && !company.trim()) {
+    return res.status(400).json({
+      error: "Company cannot be empty"
+    });
+  }
+
+  applications[index] = {
+    ...applications[index],
+    company: company ?? applications[index].company,
+    status: status ?? applications[index].status
+  };
+
+  res.json({
+    message: "Application updated",
+    application: applications[index]
+  });
+});
+
 // Start server
 app.listen(3000, () => {
   console.log("Server started");
