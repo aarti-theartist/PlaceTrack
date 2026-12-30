@@ -6,6 +6,8 @@ const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 function App() {
   const [applications, setApplications] = useState([]);
   const [company, setCompany] = useState("");
+  const [role, setRole] = useState("");
+  const [link, setLink] = useState("");
   const [status, setStatus] = useState("Applied");
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
@@ -25,6 +27,8 @@ function App() {
 
   function resetForm() {
     setCompany("");
+    setRole("");
+    setLink("");
     setStatus("Applied");
     setEditingId(null);
   }
@@ -32,6 +36,8 @@ function App() {
   function startEdit(item) {
     setEditingId(item.id);
     setCompany(item.company);
+    setRole(item.role || "");
+    setLink(item.link || "");
     setStatus(item.status);
     setError("");
   }
@@ -51,7 +57,7 @@ function App() {
       const response = await fetch(isEditing ? `${API}/${editingId}` : API, {
         method: isEditing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ company: company.trim(), status }),
+        body: JSON.stringify({ company: company.trim(), role, link, status }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
@@ -93,6 +99,17 @@ function App() {
           value={company}
           onChange={(e) => setCompany(e.target.value)}
         />
+        <input
+          placeholder="Job role"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+        />
+        <input
+          type="url"
+          placeholder="https://job-link"
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+        />
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           {STATUSES.map((s) => (
             <option key={s}>{s}</option>
@@ -112,6 +129,10 @@ function App() {
         {applications.map((item) => (
           <li key={item.id}>
             {item.company} - {item.status}{" "}
+            {item.role && <span>({item.role}) </span>}
+            {item.link && (
+              <a href={item.link} target="_blank" rel="noreferrer">View job </a>
+            )}
             <button onClick={() => startEdit(item)}>Edit</button>
             <button onClick={() => handleDelete(item.id)}>Delete</button>
           </li>
